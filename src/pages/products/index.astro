@@ -6,16 +6,18 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
 <MainLayout title={pageTitle}>
   <div class="mx-auto max-w-[85rem] px-4 py-10 lg:py-14">
     <div class="text-center mb-10">
-      <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Katalog Armada (XAMPP)</h2>
+      <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Katalog Armada</h2>
       <p class="text-gray-500 mt-2">Unit terawat, siap kerja. Data Real-time dari Database Server.</p>
       
       <div class="mt-6 flex flex-col sm:flex-row justify-center gap-4">
-         <input type="text" id="searchInput" placeholder="🔍 Cari nama alat (misal: Excavator)..." class="border p-3 rounded-lg w-full sm:w-64 shadow-sm outline-none focus:ring-2 focus:ring-orange-500">
+         <input type="text" id="searchInput" placeholder="🔍 Cari nama alat..." class="border p-3 rounded-lg w-full sm:w-64 shadow-sm outline-none focus:ring-2 focus:ring-orange-500">
          
          <select id="catFilter" class="border p-3 rounded-lg shadow-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
             <option value="all">Semua Kategori</option>
-            <option value="Heavy">Heavy Duty (Berat)</option>
-            <option value="Light">Light Duty (Ringan)</option>
+            <option value="Heavy Equipment">Heavy Equipment</option>
+            <option value="Light Equipment">Light Equipment</option>
+            <option value="Transportation">Transportation</option>
+            <option value="Power Tools">Power Tools</option>
          </select>
 
          <select id="priceFilter" class="border p-3 rounded-lg shadow-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white">
@@ -24,11 +26,14 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
             <option value="high">Termahal</option>
          </select>
       </div>
+
+      <div id="connectionStatus" class="mt-4 text-sm"></div>
     </div>
 
     <div id="productGrid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
        <div class="col-span-full text-center py-10 text-gray-500">
-          <span class="animate-pulse">⏳ Menghubungkan ke Server (Port 5000)...</span>
+          <div class="animate-spin text-4xl mb-3">🔄</div>
+          <span class="animate-pulse">Menghubungkan ke Server...</span>
        </div>
     </div>
     
@@ -37,6 +42,7 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
     </div>
   </div>
 
+  <!-- MODAL WIZARD 3-STEP -->
   <div id="rentModal" class="fixed inset-0 z-[999] hidden bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
      <div class="bg-white w-full max-w-lg rounded-xl p-6 dark:bg-neutral-900 my-8 shadow-2xl transition-all transform scale-100">
         
@@ -66,6 +72,7 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
         
         <form id="rentalForm">
             
+            <!-- STEP 1: Detail Sewa -->
             <div id="step1" class="space-y-4">
                <div>
                   <label class="block text-xs font-bold text-gray-500 mb-1">Nama Penyewa / Perusahaan</label>
@@ -116,6 +123,7 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
                <button type="button" onclick="nextStep(2)" class="w-full bg-black text-white font-bold py-3 rounded-lg hover:bg-gray-900 transition mt-2 shadow-md">Lanjut: Upload Dokumen</button>
             </div>
 
+            <!-- STEP 2: Upload Dokumen -->
             <div id="step2" class="hidden space-y-4">
                <div class="bg-yellow-50 p-3 rounded border border-yellow-200 text-sm text-yellow-800 flex items-start gap-2">
                  <span>⚠️</span>
@@ -148,14 +156,27 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
                </div>
             </div>
 
+            <!-- STEP 3: Pembayaran -->
             <div id="step3" class="hidden space-y-4 text-center">
                <h4 class="font-bold text-gray-700 mb-2">Pilih Metode Pembayaran</h4>
                
                <div class="grid grid-cols-2 gap-3 text-left">
-                  <div class="pay-method border p-3 rounded-lg cursor-pointer hover:border-blue-500 bg-blue-50 transition"><p class="font-bold text-blue-800">BCA</p><p class="text-xs text-gray-500">Virtual Account</p></div>
-                  <div class="pay-method border p-3 rounded-lg cursor-pointer hover:border-blue-500 bg-yellow-50 transition"><p class="font-bold text-yellow-600">Mandiri</p><p class="text-xs text-gray-500">Bill Payment</p></div>
-                  <div class="pay-method border p-3 rounded-lg cursor-pointer hover:border-blue-500 bg-orange-50 transition"><p class="font-bold text-orange-600">BNI</p><p class="text-xs text-gray-500">Virtual Account</p></div>
-                  <div class="pay-method border p-3 rounded-lg cursor-pointer hover:border-blue-500 bg-gray-50 transition"><p class="font-bold text-gray-800">QRIS</p><p class="text-xs text-gray-500">Scan & Pay</p></div>
+                  <div class="pay-method border p-3 rounded-lg cursor-pointer hover:border-blue-500 bg-blue-50 transition">
+                    <p class="font-bold text-blue-800">BCA</p>
+                    <p class="text-xs text-gray-500">Virtual Account</p>
+                  </div>
+                  <div class="pay-method border p-3 rounded-lg cursor-pointer hover:border-blue-500 bg-yellow-50 transition">
+                    <p class="font-bold text-yellow-600">Mandiri</p>
+                    <p class="text-xs text-gray-500">Bill Payment</p>
+                  </div>
+                  <div class="pay-method border p-3 rounded-lg cursor-pointer hover:border-blue-500 bg-orange-50 transition">
+                    <p class="font-bold text-orange-600">BNI</p>
+                    <p class="text-xs text-gray-500">Virtual Account</p>
+                  </div>
+                  <div class="pay-method border p-3 rounded-lg cursor-pointer hover:border-blue-500 bg-gray-50 transition">
+                    <p class="font-bold text-gray-800">QRIS</p>
+                    <p class="text-xs text-gray-500">Scan & Pay</p>
+                  </div>
                </div>
                
                <div id="paymentProcess" class="hidden mt-6 p-5 bg-gray-100 rounded-xl border border-gray-200">
@@ -164,7 +185,7 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
                   
                   <div id="vaResult" class="hidden mt-3">
                       <p class="text-xs text-gray-500">Nomor Virtual Account:</p>
-                      <p class="text-2xl font-mono font-bold text-gray-800 tracking-widest my-2">8800 1234 5678</p>
+                      <p id="vaNumber" class="text-2xl font-mono font-bold text-gray-800 tracking-widest my-2">8800 1234 5678</p>
                   </div>
                </div>
 
@@ -201,24 +222,68 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
     const UPLOAD_URL = 'http://localhost:5000/uploads';
 
     let allProducts = [];
+    let connectionAttempts = 0;
+    const MAX_RETRIES = 3;
 
-    // 1. FETCH DATA DARI DATABASE XAMPP (PB-01)
+    function updateStatus(message, type = 'info') {
+      const statusEl = document.getElementById('connectionStatus');
+      const colors = { info: 'text-blue-600', success: 'text-green-600', error: 'text-red-600', warning: 'text-orange-600' };
+      statusEl.className = `mt-4 text-sm font-semibold ${colors[type]}`;
+      statusEl.innerHTML = message;
+    }
+
+    async function testConnection() {
+      try {
+        updateStatus('🔌 Testing backend...', 'info');
+        const response = await fetch(`${API_URL}/health`, { signal: AbortSignal.timeout(5000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        updateStatus(`✅ Connected (${data.database})`, 'success');
+        return true;
+      } catch (error) {
+        updateStatus(`❌ Connection failed`, 'error');
+        return false;
+      }
+    }
+
     async function loadProducts() {
+       const grid = document.getElementById('productGrid');
+       
        try {
-          const res = await fetch(`${API_URL}/products`);
-          if (!res.ok) throw new Error('Server Error');
-          allProducts = await res.json();
+          const isConnected = await testConnection();
+          if (!isConnected) throw new Error('Backend not responding');
+
+          updateStatus('📦 Loading products...', 'info');
+          const response = await fetch(`${API_URL}/products`);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          
+          allProducts = await response.json();
+          
+          if (allProducts.length === 0) {
+            updateStatus('⚠️ No products in database', 'warning');
+            grid.innerHTML = `<div class="col-span-full text-center py-10 bg-yellow-50 rounded-xl"><p class="text-yellow-700 font-bold">Database Kosong</p></div>`;
+            return;
+          }
+          
+          updateStatus(`✅ ${allProducts.length} products loaded`, 'success');
           renderGrid(allProducts);
-       } catch (e) {
-          document.getElementById('productGrid').innerHTML = `
-            <div class="col-span-full text-center py-10 bg-red-50 rounded-xl border border-red-200">
-                <p class="text-red-600 font-bold">Gagal terhubung ke Server Backend (Port 5000)</p>
-                <p class="text-sm text-red-400">Pastikan terminal "node server.js" sudah dijalankan.</p>
-            </div>`;
+          
+       } catch (error) {
+          connectionAttempts++;
+          if (connectionAttempts < MAX_RETRIES) {
+            updateStatus(`⚠️ Retry ${connectionAttempts}/${MAX_RETRIES}...`, 'warning');
+            setTimeout(() => loadProducts(), 3000);
+          } else {
+            updateStatus('❌ Failed after 3 attempts', 'error');
+            grid.innerHTML = `
+              <div class="col-span-full text-center py-10 bg-red-50 rounded-xl border border-red-200">
+                  <p class="text-red-600 font-bold">Gagal Terhubung ke Backend</p>
+                  <button onclick="location.reload()" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg">Coba Lagi</button>
+              </div>`;
+          }
        }
     }
 
-    // Render Grid Produk
     function renderGrid(data) {
         const grid = document.getElementById('productGrid');
         const emptyMsg = document.getElementById('emptyMsg');
@@ -233,34 +298,34 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
         emptyMsg.classList.add('hidden');
         
         grid.innerHTML = data.map(p => {
-            // Cek gambar (Emoji vs File URL)
             const imgHTML = (p.image && p.image.length < 5) 
                 ? `<div class="text-6xl">${p.image}</div>` 
-                : `<img src="${p.image.startsWith('http') ? p.image : UPLOAD_URL + '/' + p.image}" class="w-full h-full object-cover">`;
+                : `<img src="${p.image && p.image.startsWith('http') ? p.image : UPLOAD_URL + '/' + p.image}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\\'text-6xl\\'>🚜</div>'">`;
 
             return `
-             <div class="border rounded-xl overflow-hidden shadow-sm bg-white hover:shadow-lg transition dark:bg-neutral-900 dark:border-neutral-700 group overflow-hidden">
-                <div class="h-52 bg-gray-100 flex items-center justify-center group-hover:scale-105 transition duration-300 relative">
+             <div class="border rounded-xl overflow-hidden shadow-sm bg-white hover:shadow-lg transition group">
+                <div class="h-52 bg-gray-100 flex items-center justify-center group-hover:scale-105 transition relative">
                     ${imgHTML}
                     <span class="absolute top-3 right-3 bg-black/70 text-white text-xs px-2 py-1 rounded">${p.category || 'Heavy'}</span>
                 </div>
                 <div class="p-5">
-                   <h3 class="font-bold text-lg text-gray-800 dark:text-white mb-1">${p.name}</h3>
-                   <p class="text-sm text-gray-500 line-clamp-2">${p.description || 'Ready unit.'}</p>
+                   <h3 class="font-bold text-lg text-gray-800 mb-1">${p.name}</h3>
+                   <p class="text-sm text-gray-500 line-clamp-2">${p.description || 'Ready to use.'}</p>
                    
                    <div class="flex justify-between items-end mt-4">
                        <div>
                            <p class="text-xs text-gray-400">Harga Sewa</p>
-                           <p class="text-orange-600 font-bold text-xl">Rp ${parseInt(p.price).toLocaleString()}<span class="text-xs text-gray-500 font-normal">/hari</span></p>
+                           <p class="text-orange-600 font-bold text-xl">Rp ${parseInt(p.price || 0).toLocaleString('id-ID')}<span class="text-xs text-gray-500 font-normal">/hari</span></p>
                        </div>
-                       <button onclick="openModal(${p.id}, '${p.name}', ${p.price}, '${p.image}')" class="bg-gray-900 text-white px-5 py-2.5 rounded-lg text-sm font-bold hover:bg-gray-800 transition shadow-md">Sewa</button>
+                       <button onclick="openModal(${p.id}, '${p.name.replace(/'/g, "\\'")}', ${p.price}, '${(p.image || '🚜').replace(/'/g, "\\'")})')" class="bg-gray-900 text-white px-5 py-2.5 rounded-lg text-sm font-bold hover:bg-gray-800 shadow-md">
+                         Sewa
+                       </button>
                    </div>
                 </div>
              </div>
         `}).join('');
     }
 
-    // --- PB-02: FILTER & SEARCH ---
     function filterProducts() {
         const term = document.getElementById('searchInput').value.toLowerCase();
         const cat = document.getElementById('catFilter').value;
@@ -272,44 +337,42 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
             return matchName && matchCat;
         });
 
-        if (sort === 'low') filtered.sort((a, b) => a.price - b.price);
-        if (sort === 'high') filtered.sort((a, b) => b.price - a.price);
+        if (sort === 'low') filtered.sort((a, b) => (a.price || 0) - (b.price || 0));
+        if (sort === 'high') filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
 
         renderGrid(filtered);
     }
+
     document.getElementById('searchInput').addEventListener('input', filterProducts);
     document.getElementById('catFilter').addEventListener('change', filterProducts);
     document.getElementById('priceFilter').addEventListener('change', filterProducts);
 
-    // --- LOGIKA MODAL & WIZARD ---
+    // MODAL LOGIC
     const modal = document.getElementById('rentModal');
     const inpDur = document.getElementById('inpDur');
     const inpType = document.getElementById('inpType');
     const inpQty = document.getElementById('inpQty');
-    const totalTxt = document.getElementById('totalTxt');
     const mPriceRaw = document.getElementById('mPriceRaw');
     const mProductId = document.getElementById('mProductId');
     const discountInfo = document.getElementById('discountInfo');
 
     window.openModal = (id, name, price, img) => {
-       // Cek Login (PB-03)
        if (localStorage.getItem('isLoggedIn') !== 'true') {
-           if(confirm('Silakan Login terlebih dahulu untuk menyewa unit.')) window.location.href = '/login';
+           if(confirm('Silakan Login terlebih dahulu.')) window.location.href = '/login';
            return;
        }
 
        document.getElementById('mName').innerText = name;
-       document.getElementById('mPrice').innerText = `Rp ${parseInt(price).toLocaleString()} / hari`;
+       document.getElementById('mPrice').innerText = `Rp ${parseInt(price).toLocaleString('id-ID')} / hari`;
        document.getElementById('mIdDisplay').innerText = `#${id}`;
        
        const iconEl = document.getElementById('mIcon');
-       if(img.length < 5) iconEl.innerHTML = img; 
-       else iconEl.innerHTML = `<img src="${img.startsWith('http') ? img : UPLOAD_URL + '/' + img}" class="w-12 h-12 object-cover rounded">`;
+       if(img && img.length < 5) iconEl.innerHTML = img; 
+       else iconEl.innerHTML = '🚜';
 
        mPriceRaw.value = price;
        mProductId.value = id;
        
-       // Reset Form
        document.getElementById('rentalForm').reset();
        document.getElementById('inpName').value = localStorage.getItem('username') || '';
        document.getElementById('filePreview').innerHTML = '<div class="text-4xl mb-2">📂</div><p class="text-sm font-bold text-gray-600">Klik Upload Dokumen</p>';
@@ -328,7 +391,6 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
 
     document.getElementById('closeModal').onclick = () => modal.classList.add('hidden');
 
-    // Navigasi Step
     window.nextStep = (step) => {
         [1,2,3].forEach(n => document.getElementById(`step${n}`).classList.add('hidden'));
         document.getElementById(`step${step}`).classList.remove('hidden');
@@ -339,7 +401,6 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
         });
     };
 
-    // Kalkulator
     function calculateTotal() {
        const p = parseInt(mPriceRaw.value);
        let d = parseInt(inpDur.value);
@@ -356,22 +417,21 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
        } else if(t === 'Bulan') {
           normalTotal = (p * 30) * d * q;
           rentalTotal = normalTotal * 0.9; 
-          discountInfo.innerText = `Hemat: Rp ${(normalTotal - rentalTotal).toLocaleString()} (Disc 10%)`;
+          document.getElementById('discountInfo').innerText = `Hemat: Rp ${(normalTotal - rentalTotal).toLocaleString('id-ID')} (Disc 10%)`;
           discountInfo.classList.remove('hidden');
        } else if(t === 'Tahun') {
           normalTotal = (p * 365) * d * q;
           rentalTotal = normalTotal * 0.7;
-          discountInfo.innerText = `Hemat: Rp ${(normalTotal - rentalTotal).toLocaleString()} (Disc 30%)`;
+          document.getElementById('discountInfo').innerText = `Hemat: Rp ${(normalTotal - rentalTotal).toLocaleString('id-ID')} (Disc 30%)`;
           discountInfo.classList.remove('hidden');
        }
        
-       // Hitung biaya logistik (15% dari rental total)
        const logisticFee = rentalTotal * 0.15;
        const grandTotal = rentalTotal + logisticFee;
        
-       document.getElementById('rentalTxt').innerText = `Rp ${parseInt(rentalTotal).toLocaleString()}`;
-       document.getElementById('logisticTxt').innerText = `Rp ${parseInt(logisticFee).toLocaleString()}`;
-       document.getElementById('totalTxt').innerText = `Rp ${parseInt(grandTotal).toLocaleString()}`;
+       document.getElementById('rentalTxt').innerText = `Rp ${parseInt(rentalTotal).toLocaleString('id-ID')}`;
+       document.getElementById('logisticTxt').innerText = `Rp ${parseInt(logisticFee).toLocaleString('id-ID')}`;
+       document.getElementById('totalTxt').innerText = `Rp ${parseInt(grandTotal).toLocaleString('id-ID')}`;
     }
 
     inpDur.addEventListener('input', calculateTotal);
@@ -388,14 +448,12 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
        }
     });
 
-    // File Preview
     document.getElementById('inpFile').addEventListener('change', function() {
         if(this.files[0]) {
-            document.getElementById('filePreview').innerHTML = `<div class="text-4xl mb-2 text-green-500">✅</div><p class="font-bold text-green-700">${this.files[0].name}</p>`;
+            document.getElementById('filePreview').innerHTML = `<div class="text-4xl text-green-500 mb-2">✅</div><p class="font-bold text-green-700 text-sm">${this.files[0].name}</p>`;
         }
     });
 
-    // Payment Simulation
     document.querySelectorAll('.pay-method').forEach(btn => {
         btn.addEventListener('click', () => {
             document.getElementById('paymentProcess').classList.remove('hidden');
@@ -414,11 +472,10 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
         });
     });
 
-    // --- 3. SUBMIT KE BACKEND (XAMPP) ---
     document.getElementById('rentalForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('btnFinalPay');
-        btn.innerText = "Memproses Order...";
+        btn.innerText = "Memproses...";
         btn.disabled = true;
 
         const formData = new FormData();
@@ -428,9 +485,7 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
         formData.append('start_date', document.getElementById('inpDate').value);
         formData.append('duration', `${inpDur.value} ${inpType.value}`);
         formData.append('total_rental_fee', document.getElementById('totalTxt').innerText.replace(/[Rp,.]/g, '').trim());
-        
-        // TAMBAHKAN USER ID (PENTING BUAT DASHBOARD USER)
-        formData.append('user_id', localStorage.getItem('userId'));
+        formData.append('user_id', localStorage.getItem('userId') || '1');
 
         const fileInput = document.getElementById('inpFile');
         if(fileInput.files[0]) formData.append('sim_document', fileInput.files[0]);
@@ -440,22 +495,20 @@ const pageTitle = "Katalog Unit | RentHeavyPro";
             const result = await res.json();
             
             if(result.success) {
-                alert(`✅ PEMBAYARAN BERHASIL!\nID Order: ${result.orderId}\nStatus: Menunggu Verifikasi Admin.`);
+                alert(`✅ Pesanan Berhasil!\nOrder ID: ${result.orderId}\nStatus: Menunggu Verifikasi Admin`);
                 modal.classList.add('hidden');
-                // Redirect ke Dashboard User
                 window.location.href = '/dashboard';
             } else {
                 alert('Gagal: ' + result.message);
+                btn.disabled = false;
+                btn.innerText = "Saya Sudah Bayar";
             }
         } catch (err) {
-            console.error(err);
-            alert('Terjadi kesalahan koneksi ke server.');
+            alert('Koneksi server error');
+            btn.disabled = false;
+            btn.innerText = "Saya Sudah Bayar";
         }
-        btn.disabled = false;
-        btn.innerText = "Saya Sudah Bayar";
     });
-
-    loadProducts();
 
     // --- TERMS & CONDITIONS MODAL ---
     const termsText = `PERJANJIAN SEWA-MENYEWA ALAT BERAT (PT RENTHEAVYPRO)
@@ -563,5 +616,7 @@ Demikian, Perjanjian ini dibuat oleh Para Pihak dan berlaku efektif serta mengik
       checkTermsCheckboxes();
     });
     document.getElementById('chkTerms2').addEventListener('change', checkTermsCheckboxes);
+
+    loadProducts();
   </script>
 </MainLayout>
