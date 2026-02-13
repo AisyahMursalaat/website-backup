@@ -1,0 +1,328 @@
+---
+import MainLayout from "@/layouts/MainLayout.astro";
+
+// Dynamic route - ID produk dari URL
+const { id } = Astro.params;
+const pageTitle = `Detail Produk | RentHeavyPro`;
+---
+
+<MainLayout title={pageTitle}>
+  <section class="mx-auto max-w-[85rem] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    
+    <!-- Loading State -->
+    <div id="loadingState" class="text-center py-20">
+      <div class="animate-spin text-5xl mb-4">🔄</div>
+      <p class="text-gray-600">Memuat detail produk...</p>
+    </div>
+
+    <!-- Product Detail Container -->
+    <div id="productDetail" class="hidden">
+      <div class="flex flex-col md:flex-row gap-8 items-start">
+        
+        <!-- Product Image -->
+        <div class="w-full md:w-1/2">
+          <div id="productImageContainer" class="rounded-xl overflow-hidden shadow-lg bg-gray-100 dark:bg-neutral-800 h-[400px] flex items-center justify-center">
+            <!-- Dynamic content -->
+          </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="w-full md:w-1/2 space-y-6">
+          <div>
+            <h1 id="productTitle" class="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-4"></h1>
+            <p id="productDesc" class="text-lg text-gray-600 dark:text-gray-400"></p>
+          </div>
+
+          <div class="p-6 bg-orange-50 border border-orange-200 rounded-2xl dark:bg-neutral-800 dark:border-neutral-700 shadow-sm">
+             <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Harga Sewa (Lepas Kunci)</p>
+             <div class="flex items-baseline gap-2">
+               <span id="productPrice" class="text-3xl font-extrabold text-orange-600">Rp 0</span>
+               <span class="text-gray-500">/ hari</span>
+             </div>
+             <div class="mt-2 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                <span id="productStock" class="font-bold text-gray-700 dark:text-gray-300">Stok: - Unit</span>
+             </div>
+             <div class="mt-4 pt-4 border-t border-orange-200 text-xs text-orange-800 space-y-1">
+                <p>💡 <b>Paket Hemat:</b></p>
+                <p>• Bulanan: Disc 10%</p>
+                <p>• Tahunan: Disc 30% (Corporate)</p>
+             </div>
+          </div>
+
+          <button id="btnOpenCheckout" class="w-full bg-gray-900 hover:bg-gray-800 text-white text-lg font-bold py-4 px-8 rounded-xl shadow-lg transition transform active:scale-95 flex justify-center items-center gap-2">
+              <span>🚜</span> Sewa Sekarang
+          </button>
+
+          <a href="/products" class="block text-center text-gray-600 hover:text-gray-800 underline">
+            ← Kembali ke Katalog
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="hidden text-center py-20">
+      <div class="text-6xl mb-4">❌</div>
+      <p class="text-red-600 font-bold text-xl mb-2">Produk Tidak Ditemukan</p>
+      <p class="text-gray-600 mb-6">Produk dengan ID ini tidak ada di database.</p>
+      <a href="/products" class="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+        Lihat Semua Produk
+      </a>
+    </div>
+
+  </section>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="fixed inset-0 z-[999] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-neutral-900 w-full max-w-lg rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+      
+      <div class="p-5 border-b border-gray-200 dark:border-neutral-700 flex justify-between items-center bg-orange-600 rounded-t-2xl">
+        <h3 class="font-bold text-xl text-white">Formulir Sewa</h3>
+        <button id="closeModalBtn" class="text-white hover:text-gray-200 text-2xl font-bold">&times;</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        
+        <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
+           <div id="modalIcon" class="text-3xl">🚜</div>
+           <div>
+              <h4 id="modalName" class="font-bold text-gray-800">Nama Alat</h4>
+              <p id="modalPrice" class="text-sm text-orange-600 font-bold">Rp 0</p>
+              <input type="hidden" id="modalPriceRaw">
+              <input type="hidden" id="modalProductId">
+           </div>
+        </div>
+
+        <form id="rentalForm" class="space-y-4">
+          <input type="text" id="inpName" class="w-full border p-2.5 rounded-lg" placeholder="Nama Lengkap" required>
+          <textarea id="inpProjectLoc" rows="2" class="w-full border p-2.5 rounded-lg" placeholder="Lokasi Proyek" required></textarea>
+          
+          <div class="grid grid-cols-2 gap-4">
+             <div>
+               <label class="text-xs text-gray-500">Mulai Sewa</label>
+               <input type="date" id="inpDate" class="w-full border p-2.5 rounded-lg" required>
+             </div>
+             <div>
+               <label class="text-xs text-gray-500">Durasi & Satuan</label>
+               <div class="flex">
+                   <input id="inpDur" type="number" value="1" min="1" class="w-1/2 border p-2 rounded-l text-center" required>
+                   <select id="inpType" class="w-1/2 border p-2 rounded-r bg-gray-50 font-bold text-sm">
+                      <option value="Hari">Harian</option>
+                      <option value="Jam">Jam (Min 50)</option>
+                      <option value="Bulan">Bulan (Disc 10%)</option>
+                      <option value="Tahun">Tahun (Disc 30%)</option>
+                   </select>
+               </div>
+             </div>
+          </div>
+          
+          <div id="discountBadge" class="hidden bg-green-50 text-green-700 text-xs font-bold p-2 rounded text-center border border-green-200">Hemat: Rp 0</div>
+
+          <div>
+               <label class="block text-sm font-medium mb-1">Upload SIM/SIO</label>
+               <input id="inpFile" type="file" accept="image/*,.pdf" class="w-full border p-2 rounded text-sm" required>
+          </div>
+          
+          <div id="paymentUI" class="hidden border-t pt-4 mt-4 bg-blue-50 p-3 rounded text-center">
+              <p class="text-sm text-gray-500">Payment Gateway Simulation...</p>
+              <p class="text-2xl font-mono font-bold text-gray-800">8800 1234 5678</p>
+          </div>
+
+          <div class="bg-blue-50 p-3 rounded text-right font-bold text-blue-700">
+             Total: <span id="totalDisplay">Rp 0</span>
+          </div>
+          <button type="submit" id="btnSubmitCheckout" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition">
+            Bayar & Sewa
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script define:vars={{ productId: id }}>
+    const API_URL = 'http://localhost:5000/api';
+    const UPLOAD_URL = 'http://localhost:5000/uploads';
+    
+    let currentProduct = null;
+
+    // Load product detail
+    async function loadProductDetail() {
+      const loadingEl = document.getElementById('loadingState');
+      const detailEl = document.getElementById('productDetail');
+      const errorEl = document.getElementById('errorState');
+
+      try {
+        const response = await fetch(`${API_URL}/products/${productId}`);
+        
+        if (!response.ok) {
+          throw new Error('Product not found');
+        }
+
+        const result = await response.json();
+        currentProduct = result.data || result;
+
+        // Update UI
+        document.getElementById('productTitle').innerText = currentProduct.name;
+        document.getElementById('productDesc').innerText = currentProduct.description || 'Unit berkualitas tinggi siap pakai.';
+        document.getElementById('productPrice').innerText = `Rp ${parseInt(currentProduct.price).toLocaleString('id-ID')}`;
+        document.getElementById('productStock').innerText = `Stok: ${currentProduct.stock || 0} Unit`;
+
+        // Image
+        const imgContainer = document.getElementById('productImageContainer');
+        if (currentProduct.image && currentProduct.image.length < 5) {
+          imgContainer.innerHTML = `<div class="text-[150px]">${currentProduct.image}</div>`;
+        } else if (currentProduct.image) {
+          imgContainer.innerHTML = `<img src="${currentProduct.image.startsWith('http') ? currentProduct.image : UPLOAD_URL + '/' + currentProduct.image}" class="w-full h-full object-cover">`;
+        } else {
+          imgContainer.innerHTML = '<div class="text-[150px]">🚜</div>';
+        }
+
+        // Show detail
+        loadingEl.classList.add('hidden');
+        detailEl.classList.remove('hidden');
+
+      } catch (error) {
+        console.error('Error loading product:', error);
+        loadingEl.classList.add('hidden');
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    // Open checkout modal
+    document.getElementById('btnOpenCheckout').addEventListener('click', () => {
+      // Check login
+      if (localStorage.getItem('isLoggedIn') !== 'true') {
+        if (confirm('Silakan Login terlebih dahulu untuk menyewa unit.')) {
+          window.location.href = '/login';
+        }
+        return;
+      }
+
+      // Populate modal
+      document.getElementById('modalName').innerText = currentProduct.name;
+      document.getElementById('modalPrice').innerText = `Rp ${parseInt(currentProduct.price).toLocaleString('id-ID')} / hari`;
+      document.getElementById('modalPriceRaw').value = currentProduct.price;
+      document.getElementById('modalProductId').value = currentProduct.id;
+
+      const iconEl = document.getElementById('modalIcon');
+      if (currentProduct.image && currentProduct.image.length < 5) {
+        iconEl.innerHTML = currentProduct.image;
+      } else {
+        iconEl.innerHTML = '🚜';
+      }
+
+      // Pre-fill name from localStorage
+      document.getElementById('inpName').value = localStorage.getItem('username') || '';
+
+      calculateTotal();
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    });
+
+    // Close modal
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      document.getElementById('checkoutModal').classList.add('hidden');
+    });
+
+    // Calculate total
+    function calculateTotal() {
+      const dailyPrice = parseInt(document.getElementById('modalPriceRaw').value);
+      let duration = parseInt(document.getElementById('inpDur').value);
+      const type = document.getElementById('inpType').value;
+      const totalDisplay = document.getElementById('totalDisplay');
+      const discountBadge = document.getElementById('discountBadge');
+      
+      let total = 0;
+      let normalTotal = 0;
+
+      if (type === 'Jam') {
+        const hourlyPrice = dailyPrice / 8;
+        total = hourlyPrice * duration;
+        discountBadge.classList.add('hidden');
+      } else if (type === 'Hari') {
+        total = dailyPrice * duration;
+        discountBadge.classList.add('hidden');
+      } else if (type === 'Bulan') {
+        normalTotal = dailyPrice * 30 * duration;
+        total = normalTotal * 0.9;
+        discountBadge.innerText = `Hemat: Rp ${(normalTotal - total).toLocaleString('id-ID')}`;
+        discountBadge.classList.remove('hidden');
+      } else if (type === 'Tahun') {
+        normalTotal = dailyPrice * 365 * duration;
+        total = normalTotal * 0.7;
+        discountBadge.innerText = `Hemat: Rp ${(normalTotal - total).toLocaleString('id-ID')}`;
+        discountBadge.classList.remove('hidden');
+      }
+
+      totalDisplay.innerText = `Rp ${parseInt(total).toLocaleString('id-ID')}`;
+    }
+
+    document.getElementById('inpDur').addEventListener('input', calculateTotal);
+    document.getElementById('inpType').addEventListener('change', () => {
+      if (document.getElementById('inpType').value === 'Jam') {
+        document.getElementById('inpDur').value = 50;
+        alert("Min. Sewa 50 Jam");
+      } else {
+        document.getElementById('inpDur').value = 1;
+      }
+      calculateTotal();
+    });
+
+    // Submit form
+    document.getElementById('rentalForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const paymentUI = document.getElementById('paymentUI');
+      const btnSubmit = document.getElementById('btnSubmitCheckout');
+
+      if (paymentUI.classList.contains('hidden')) {
+        paymentUI.classList.remove('hidden');
+        btnSubmit.innerText = "Konfirmasi Pembayaran";
+        return;
+      }
+
+      btnSubmit.innerText = "Memproses...";
+      btnSubmit.disabled = true;
+
+      const formData = new FormData();
+      formData.append('customer_name', document.getElementById('inpName').value);
+      formData.append('project_loc', document.getElementById('inpProjectLoc').value);
+      formData.append('product_id', document.getElementById('modalProductId').value);
+      formData.append('start_date', document.getElementById('inpDate').value);
+      formData.append('duration', `${document.getElementById('inpDur').value} ${document.getElementById('inpType').value}`);
+      formData.append('total_rental_fee', document.getElementById('totalDisplay').innerText.replace(/[Rp,.]/g, '').trim());
+      formData.append('user_id', localStorage.getItem('userId') || '1');
+
+      const fileInput = document.getElementById('inpFile');
+      if (fileInput.files[0]) {
+        formData.append('sim_document', fileInput.files[0]);
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/checkout`, { 
+          method: 'POST', 
+          body: formData 
+        });
+        
+        const result = await res.json();
+        
+        if (result.success) {
+          alert(`✅ Pesanan Berhasil!\nOrder ID: ${result.orderId}\nStatus: Menunggu Verifikasi Admin`);
+          document.getElementById('checkoutModal').classList.add('hidden');
+          window.location.href = '/dashboard';
+        } else {
+          alert('Gagal: ' + result.message);
+          btnSubmit.disabled = false;
+          btnSubmit.innerText = "Bayar & Sewa";
+        }
+      } catch (error) {
+        alert('Terjadi kesalahan koneksi server');
+        btnSubmit.disabled = false;
+        btnSubmit.innerText = "Bayar & Sewa";
+      }
+    });
+
+    // Load product on page load
+    loadProductDetail();
+  </script>
+</MainLayout>
